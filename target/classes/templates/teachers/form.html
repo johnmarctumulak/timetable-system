@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${editMode} ? 'Edit Teacher' : 'New Teacher'">Teacher Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon"><i class="fas fa-calendar-alt"></i></div><div><h2>TimeTable</h2><span>System</span></div></div>
+    <nav class="sidebar-nav">
+        <div class="nav-label">Main</div>
+        <a th:href="@{/}"><i class="fas fa-home nav-icon"></i> <span>Dashboard</span></a>
+        <a th:href="@{/timetable}"><i class="fas fa-table nav-icon"></i> <span>Timetable</span></a>
+        <div class="nav-label">Manage</div>
+        <a th:href="@{/subjects}"><i class="fas fa-book-open nav-icon"></i> <span>Subjects</span></a>
+        <a th:href="@{/teachers}" class="active"><i class="fas fa-chalkboard-teacher nav-icon"></i> <span>Teachers</span></a>
+        <a th:href="@{/rooms}"><i class="fas fa-door-open nav-icon"></i> <span>Rooms</span></a>
+        <a th:href="@{/sections}"><i class="fas fa-graduation-cap nav-icon"></i> <span>Sections</span></a>
+    </nav>
+</aside>
+<main class="main">
+    <div class="topbar">
+        <h1><i class="fas fa-chalkboard-teacher" style="margin-right:8px"></i><span th:text="${editMode} ? 'Edit Teacher' : 'New Teacher'"></span></h1>
+        <a th:href="@{/teachers}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+    </div>
+    <div class="content">
+        <div class="card">
+            <div class="card-header"><h2>Teacher Details</h2></div>
+            <div class="card-body">
+                <form th:action="@{/teachers/save}" th:object="${teacher}" method="post">
+                    <input type="hidden" th:field="*{id}"/>
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" th:field="*{name}" placeholder="e.g. Ms. Clara Santos"/>
+                        <div class="form-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" th:field="*{email}" placeholder="teacher@school.edu"/>
+                            <div class="form-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="department">Department</label>
+                            <input type="text" id="department" th:field="*{department}" placeholder="e.g. Mathematics"/>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:10px">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Teacher</button>
+                        <a th:href="@{/teachers}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

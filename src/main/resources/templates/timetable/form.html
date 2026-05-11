@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${editMode} ? 'Edit Entry' : 'New Entry'">Timetable Form | TimeTable</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <style>
+        .time-hint { font-size:11px; color:var(--text-muted); margin-top:4px; }
+        .preview-bar {
+            height: 40px; border-radius: 8px;
+            display: flex; align-items: center;
+            padding: 0 14px; font-weight: 600; font-size: 13px;
+            color: #fff; margin-top: 12px; transition: background 0.3s;
+        }
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon"><i class="fas fa-calendar-alt"></i></div><div><h2>TimeTable</h2><span>System</span></div></div>
+    <nav class="sidebar-nav">
+        <div class="nav-label">Main</div>
+        <a th:href="@{/}"><i class="fas fa-home nav-icon"></i> <span>Dashboard</span></a>
+        <a th:href="@{/timetable}" class="active"><i class="fas fa-table nav-icon"></i> <span>Timetable</span></a>
+        <div class="nav-label">Manage</div>
+        <a th:href="@{/subjects}"><i class="fas fa-book-open nav-icon"></i> <span>Subjects</span></a>
+        <a th:href="@{/teachers}"><i class="fas fa-chalkboard-teacher nav-icon"></i> <span>Teachers</span></a>
+        <a th:href="@{/rooms}"><i class="fas fa-door-open nav-icon"></i> <span>Rooms</span></a>
+        <a th:href="@{/sections}"><i class="fas fa-graduation-cap nav-icon"></i> <span>Sections</span></a>
+    </nav>
+</aside>
+
+<main class="main">
+    <div class="topbar">
+        <h1>
+            <i class="fas fa-calendar-plus" style="margin-right:8px"></i>
+            <span th:text="${editMode} ? 'Edit Schedule Entry' : 'New Schedule Entry'">Entry</span>
+        </h1>
+        <a th:href="@{/timetable}" class="btn btn-secondary btn-sm">
+            <i class="fas fa-arrow-left"></i> Back to Timetable
+        </a>
+    </div>
+    <div class="content">
+
+        <!-- Conflict Errors -->
+        <div th:if="${errors != null and not #lists.isEmpty(errors)}" class="alert alert-error">
+            <div>
+                <strong><i class="fas fa-exclamation-triangle"></i> Conflict Detected</strong>
+                <ul>
+                    <li th:each="err : ${errors}" th:text="${err}"></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 th:text="${editMode} ? 'Edit Schedule Entry' : 'New Schedule Entry'"></h2>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/timetable/save}" th:object="${entry}" method="post" id="entryForm">
+                    <input type="hidden" th:field="*{id}"/>
+                    <th:block th:if="${editMode}">
+                        <input type="hidden" name="excludeId" th:value="${entry.id}"/>
+                    </th:block>
+
+                    <!-- Row 1: Section + Subject -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="section">Section *</label>
+                            <select id="section" name="section.id" required>
+                                <option value="">-- Select Section --</option>
+                                <option th:each="sec : ${sections}"
+                                        th:value="${sec.id}"
+                                        th:text="${sec.name}"
+                                        th:selected="${entry.section != null and entry.section.id == sec.id}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="subject">Subject *</label>
+                            <select id="subject" name="subject.id" required onchange="updatePreview()">
+                                <option value="">-- Select Subject --</option>
+                                <option th:each="sub : ${subjects}"
+                                        th:value="${sub.id}"
+                                        th:text="${sub.name + ' (' + sub.code + ')'}"
+                                        th:attr="data-color=${sub.colorHex}"
+                                        th:selected="${entry.subject != null and entry.subject.id == sub.id}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Teacher + Room -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacher">Teacher *</label>
+                            <select id="teacher" name="teacher.id" required>
+                                <option value="">-- Select Teacher --</option>
+                                <option th:each="t : ${teachers}"
+                                        th:value="${t.id}"
+                                        th:text="${t.name}"
+                                        th:selected="${entry.teacher != null and entry.teacher.id == t.id}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="room">Room *</label>
+                            <select id="room" name="room.id" required>
+                                <option value="">-- Select Room --</option>
+                                <option th:each="r : ${rooms}"
+                                        th:value="${r.id}"
+                                        th:text="${r.name}"
+                                        th:selected="${entry.room != null and entry.room.id == r.id}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Day + Start + End -->
+                    <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+                        <div class="form-group">
+                            <label for="dayOfWeek">Day *</label>
+                            <select id="dayOfWeek" name="dayOfWeek" required>
+                                <option value="">-- Select Day --</option>
+                                <option th:each="d : ${days}"
+                                        th:value="${d.name()}"
+                                        th:text="${d.displayName}"
+                                        th:selected="${entry.dayOfWeek != null and entry.dayOfWeek == d}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="startHour">Start Time *</label>
+                            <select id="startHour" name="startHour" required onchange="updatePreview()">
+                                <option value="">-- Start --</option>
+                                <option th:each="h : ${hours}"
+                                        th:value="${h}"
+                                        th:text="${h > 12 ? (h - 12) + ':00 PM' : (h == 12 ? '12:00 PM' : h + ':00 AM')}"
+                                        th:selected="${entry.startHour != null and entry.startHour == h}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="endHour">End Time *</label>
+                            <select id="endHour" name="endHour" required onchange="updatePreview()">
+                                <option value="">-- End --</option>
+                                <option th:each="h : ${hours}"
+                                        th:value="${h}"
+                                        th:text="${h > 12 ? (h - 12) + ':00 PM' : (h == 12 ? '12:00 PM' : h + ':00 AM')}"
+                                        th:selected="${entry.endHour != null and entry.endHour == h}"></option>
+                            </select>
+                            <p class="time-hint"><i class="fas fa-info-circle"></i> Must be after start time. 1 hour = 1 block.</p>
+                        </div>
+                    </div>
+
+                    <!-- Preview bar -->
+                    <div class="preview-bar" id="previewBar" style="background:#444;display:none">
+                        <i class="fas fa-calendar-check" style="margin-right:8px"></i>
+                        <span id="previewText">Select subject and time to preview</span>
+                    </div>
+
+                    <div style="display:flex;gap:10px;margin-top:20px">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Entry
+                        </button>
+                        <a th:href="@{/timetable}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+function updatePreview() {
+    const subjectSel = document.getElementById('subject');
+    const startSel = document.getElementById('startHour');
+    const endSel = document.getElementById('endHour');
+    const bar = document.getElementById('previewBar');
+    const txt = document.getElementById('previewText');
+    const subjectOpt = subjectSel.options[subjectSel.selectedIndex];
+    const color = subjectOpt ? subjectOpt.getAttribute('data-color') : null;
+    const subjectName = subjectOpt ? subjectOpt.text : '';
+    const start = startSel.options[startSel.selectedIndex]?.text || '';
+    const end = endSel.options[endSel.selectedIndex]?.text || '';
+    if (color && start && end) {
+        bar.style.background = color;
+        bar.style.display = 'flex';
+        txt.textContent = subjectName + '  |  ' + start + ' – ' + end;
+    } else {
+        bar.style.display = 'none';
+    }
+}
+document.addEventListener('DOMContentLoaded', updatePreview);
+</script>
+</body>
+</html>

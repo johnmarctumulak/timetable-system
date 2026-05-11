@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${editMode} ? 'Edit Section' : 'New Section'">Section Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon"><i class="fas fa-calendar-alt"></i></div><div><h2>TimeTable</h2><span>System</span></div></div>
+    <nav class="sidebar-nav">
+        <div class="nav-label">Main</div>
+        <a th:href="@{/}"><i class="fas fa-home nav-icon"></i> <span>Dashboard</span></a>
+        <a th:href="@{/timetable}"><i class="fas fa-table nav-icon"></i> <span>Timetable</span></a>
+        <div class="nav-label">Manage</div>
+        <a th:href="@{/subjects}"><i class="fas fa-book-open nav-icon"></i> <span>Subjects</span></a>
+        <a th:href="@{/teachers}"><i class="fas fa-chalkboard-teacher nav-icon"></i> <span>Teachers</span></a>
+        <a th:href="@{/rooms}"><i class="fas fa-door-open nav-icon"></i> <span>Rooms</span></a>
+        <a th:href="@{/sections}" class="active"><i class="fas fa-graduation-cap nav-icon"></i> <span>Sections</span></a>
+    </nav>
+</aside>
+<main class="main">
+    <div class="topbar">
+        <h1><i class="fas fa-graduation-cap" style="margin-right:8px"></i><span th:text="${editMode} ? 'Edit Section' : 'New Section'"></span></h1>
+        <a th:href="@{/sections}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+    </div>
+    <div class="content">
+        <div class="card">
+            <div class="card-header"><h2>Section Details</h2></div>
+            <div class="card-body">
+                <form th:action="@{/sections/save}" th:object="${section}" method="post">
+                    <input type="hidden" th:field="*{id}"/>
+                    <div class="form-group">
+                        <label for="name">Section Name *</label>
+                        <input type="text" id="name" th:field="*{name}" placeholder="e.g. Grade 10 – Sampaguita"/>
+                        <div class="form-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gradeLevel">Grade Level</label>
+                            <input type="text" id="gradeLevel" th:field="*{gradeLevel}" placeholder="e.g. Grade 10"/>
+                        </div>
+                        <div class="form-group">
+                            <label for="strand">Strand / Track</label>
+                            <input type="text" id="strand" th:field="*{strand}" placeholder="e.g. STEM"/>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:10px">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Section</button>
+                        <a th:href="@{/sections}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

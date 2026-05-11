@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teachers | TimeTable</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><i class="fas fa-calendar-alt"></i></div>
+            <div>
+                <h2>TimeTable</h2><span>System</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Main</div>
+            <a th:href="@{/}"><i class="fas fa-home nav-icon"></i> <span>Dashboard</span></a>
+            <a th:href="@{/timetable}"><i class="fas fa-table nav-icon"></i> <span>Timetable</span></a>
+            <div class="nav-label">Manage</div>
+            <a th:href="@{/subjects}"><i class="fas fa-book-open nav-icon"></i> <span>Subjects</span></a>
+            <a th:href="@{/teachers}" class="active"><i class="fas fa-chalkboard-teacher nav-icon"></i>
+                <span>Teachers</span></a>
+            <a th:href="@{/rooms}"><i class="fas fa-door-open nav-icon"></i> <span>Rooms</span></a>
+            <a th:href="@{/sections}"><i class="fas fa-graduation-cap nav-icon"></i> <span>Sections</span></a>
+        </nav>
+    </aside>
+    <main class="main">
+        <div class="topbar">
+            <h1><i class="fas fa-chalkboard-teacher" style="margin-right:8px"></i>Teachers</h1>
+            <span class="topbar-meta" th:text="${teachers.size()} + ' total teachers'"></span>
+        </div>
+        <div class="content">
+            <div th:if="${success}" class="alert alert-success"><i class="fas fa-check-circle"></i> <span
+                    th:text="${success}"></span></div>
+            <div th:if="${error}" class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> <span
+                    th:text="${error}"></span></div>
+            <div class="card">
+                <div class="card-header">
+                    <h2>All Teachers</h2>
+                    <a th:href="@{/teachers/new}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Teacher</a>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Classes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="t : ${teachers}">
+                                <td th:text="${t.name}"></td>
+                                <td th:text="${t.email}"></td>
+                                <td><span class="badge badge-success" th:text="${t.department ?: '—'}"></span></td>
+                                <td th:text="${t.timetableEntries.size()}"></td>
+                                <td style="display:flex;gap:6px">
+                                    <a th:href="@{/teachers/edit/{id}(id=${t.id})}" class="btn btn-secondary btn-sm">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <form th:action="@{/teachers/delete/{id}(id=${t.id})}" method="post"
+                                        onsubmit="return confirm('Delete this teacher?')">
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-trash-alt"></i> Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${teachers.isEmpty()}">
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        <div class="empty-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                                        <p>No teachers yet.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

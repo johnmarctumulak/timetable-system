@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rooms | TimeTable</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><i class="fas fa-calendar-alt"></i></div>
+            <div>
+                <h2>TimeTable</h2><span>System</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Main</div>
+            <a th:href="@{/}"><i class="fas fa-home nav-icon"></i> <span>Dashboard</span></a>
+            <a th:href="@{/timetable}"><i class="fas fa-table nav-icon"></i> <span>Timetable</span></a>
+            <div class="nav-label">Manage</div>
+            <a th:href="@{/subjects}"><i class="fas fa-book-open nav-icon"></i> <span>Subjects</span></a>
+            <a th:href="@{/teachers}"><i class="fas fa-chalkboard-teacher nav-icon"></i> <span>Teachers</span></a>
+            <a th:href="@{/rooms}" class="active"><i class="fas fa-door-open nav-icon"></i> <span>Rooms</span></a>
+            <a th:href="@{/sections}"><i class="fas fa-graduation-cap nav-icon"></i> <span>Sections</span></a>
+        </nav>
+    </aside>
+    <main class="main">
+        <div class="topbar">
+            <h1><i class="fas fa-door-open" style="margin-right:8px"></i>Rooms</h1>
+            <span class="topbar-meta" th:text="${rooms.size()} + ' total rooms'"></span>
+        </div>
+        <div class="content">
+            <div th:if="${success}" class="alert alert-success"><i class="fas fa-check-circle"></i> <span
+                    th:text="${success}"></span></div>
+            <div th:if="${error}" class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> <span
+                    th:text="${error}"></span></div>
+            <div class="card">
+                <div class="card-header">
+                    <h2>All Rooms</h2>
+                    <a th:href="@{/rooms/new}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Room</a>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Room Name</th>
+                                <th>Building</th>
+                                <th>Capacity</th>
+                                <th>Bookings</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${rooms}">
+                                <td th:text="${r.name}"></td>
+                                <td th:text="${r.building ?: '—'}"></td>
+                                <td th:text="${r.capacity} + ' seats'"></td>
+                                <td th:text="${r.timetableEntries.size()}"></td>
+                                <td style="display:flex;gap:6px">
+                                    <a th:href="@{/rooms/edit/{id}(id=${r.id})}" class="btn btn-secondary btn-sm">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <form th:action="@{/rooms/delete/{id}(id=${r.id})}" method="post"
+                                        onsubmit="return confirm('Delete this room?')">
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-trash-alt"></i> Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${rooms.isEmpty()}">
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        <div class="empty-icon"><i class="fas fa-door-open"></i></div>
+                                        <p>No rooms yet.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

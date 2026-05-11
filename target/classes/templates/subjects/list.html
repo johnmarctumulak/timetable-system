@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Subjects | TimeTable</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fas fa-calendar-alt"></i></div>
+        <div><h2>TimeTable</h2><span>System</span></div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-label">Main</div>
+        <a th:href="@{/}"><i class="fas fa-home nav-icon"></i> <span>Dashboard</span></a>
+        <a th:href="@{/timetable}"><i class="fas fa-table nav-icon"></i> <span>Timetable</span></a>
+        <div class="nav-label">Manage</div>
+        <a th:href="@{/subjects}" class="active"><i class="fas fa-book-open nav-icon"></i> <span>Subjects</span></a>
+        <a th:href="@{/teachers}"><i class="fas fa-chalkboard-teacher nav-icon"></i> <span>Teachers</span></a>
+        <a th:href="@{/rooms}"><i class="fas fa-door-open nav-icon"></i> <span>Rooms</span></a>
+        <a th:href="@{/sections}"><i class="fas fa-graduation-cap nav-icon"></i> <span>Sections</span></a>
+    </nav>
+</aside>
+<main class="main">
+    <div class="topbar">
+        <h1><i class="fas fa-book-open" style="margin-right:8px"></i>Subjects</h1>
+        <span class="topbar-meta" th:text="${subjects.size()} + ' total subjects'"></span>
+    </div>
+    <div class="content">
+        <div th:if="${success}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
+        </div>
+        <div th:if="${error}" class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h2>All Subjects</h2>
+                <a th:href="@{/subjects/new}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add Subject
+                </a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Color</th>
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Entries</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${subjects}">
+                        <td>
+                            <span class="color-dot" th:style="'background:' + ${s.colorHex}"></span>
+                            <span th:text="${s.colorHex}"></span>
+                        </td>
+                        <td><span class="badge badge-primary" th:text="${s.code}"></span></td>
+                        <td th:text="${s.name}"></td>
+                        <td th:text="${s.timetableEntries.size()}"></td>
+                        <td style="display:flex;gap:6px">
+                            <a th:href="@{/subjects/edit/{id}(id=${s.id})}" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <form th:action="@{/subjects/delete/{id}(id=${s.id})}" method="post"
+                                  onsubmit="return confirm('Delete this subject?')">
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-trash-alt"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${subjects.isEmpty()}">
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <div class="empty-icon"><i class="fas fa-book-open"></i></div>
+                                <p>No subjects yet. <a th:href="@{/subjects/new}">Add one now.</a></p>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Dashboard | TimeTable</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fas fa-calendar-alt"></i></div>
+        <div><h2>TimeTable</h2><span>System</span></div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-label">Main</div>
+        <a th:href="@{/}" class="active">
+            <i class="fas fa-home nav-icon"></i> <span>Dashboard</span>
+        </a>
+        <a th:href="@{/timetable}">
+            <i class="fas fa-table nav-icon"></i> <span>Timetable</span>
+        </a>
+        <div class="nav-label">Manage</div>
+        <a th:href="@{/subjects}">
+            <i class="fas fa-book-open nav-icon"></i> <span>Subjects</span>
+        </a>
+        <a th:href="@{/teachers}">
+            <i class="fas fa-chalkboard-teacher nav-icon"></i> <span>Teachers</span>
+        </a>
+        <a th:href="@{/rooms}">
+            <i class="fas fa-door-open nav-icon"></i> <span>Rooms</span>
+        </a>
+        <a th:href="@{/sections}">
+            <i class="fas fa-graduation-cap nav-icon"></i> <span>Sections</span>
+        </a>
+    </nav>
+</aside>
+
+<main class="main">
+    <div class="topbar">
+        <h1><i class="fas fa-home" style="margin-right:8px"></i>Dashboard</h1>
+        <span class="topbar-meta">TimeTable System</span>
+    </div>
+    <div class="content">
+        <div th:if="${success}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(108,99,255,0.15); color:#6C63FF">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="count" th:text="${subjectCount}">0</div>
+                    <div class="label">Subjects</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(0,201,167,0.15); color:#00C9A7">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="count" th:text="${teacherCount}">0</div>
+                    <div class="label">Teachers</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(247,183,49,0.15); color:#F7B731">
+                    <i class="fas fa-door-open"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="count" th:text="${roomCount}">0</div>
+                    <div class="label">Rooms</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(252,92,101,0.15); color:#FC5C65">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="count" th:text="${sectionCount}">0</div>
+                    <div class="label">Sections</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(69,170,242,0.15); color:#45AAF2">
+                    <i class="fas fa-table"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="count" th:text="${entryCount}">0</div>
+                    <div class="label">Schedule Entries</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-bolt" style="margin-right:8px;color:#F7B731"></i>Quick Actions</h2>
+            </div>
+            <div class="card-body">
+                <div class="quick-links">
+                    <a th:href="@{/timetable}" class="quick-link-card">
+                        <div class="ql-icon" style="background:rgba(108,99,255,0.15);color:#6C63FF">
+                            <i class="fas fa-table"></i>
+                        </div>
+                        <div class="ql-info"><h3>View Timetable</h3><span>See weekly schedules</span></div>
+                    </a>
+                    <a th:href="@{/timetable/new}" class="quick-link-card">
+                        <div class="ql-icon" style="background:rgba(0,201,167,0.15);color:#00C9A7">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <div class="ql-info"><h3>Add Schedule</h3><span>Create a new entry</span></div>
+                    </a>
+                    <a th:href="@{/subjects/new}" class="quick-link-card">
+                        <div class="ql-icon" style="background:rgba(247,183,49,0.15);color:#F7B731">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <div class="ql-info"><h3>Add Subject</h3><span>Register a subject</span></div>
+                    </a>
+                    <a th:href="@{/teachers/new}" class="quick-link-card">
+                        <div class="ql-icon" style="background:rgba(252,92,101,0.15);color:#FC5C65">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                        <div class="ql-info"><h3>Add Teacher</h3><span>Register a teacher</span></div>
+                    </a>
+                    <a th:href="@{/sections/new}" class="quick-link-card">
+                        <div class="ql-icon" style="background:rgba(165,94,234,0.15);color:#A55EEA">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="ql-info"><h3>Add Section</h3><span>Create a section</span></div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sections List -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-graduation-cap" style="margin-right:8px"></i>Sections – View Timetable</h2>
+            </div>
+            <div class="card-body">
+                <div class="section-tabs">
+                    <a th:each="sec : ${sections}"
+                       th:href="@{/timetable(sectionId=${sec.id})}"
+                       th:text="${sec.name}"
+                       class="section-tab"></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>
